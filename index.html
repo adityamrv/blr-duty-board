@@ -185,33 +185,45 @@ tr.crewrow.found td{box-shadow:inset 3px 0 0 var(--accent)}
 .sh-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .sh-head h2{font-family:var(--display);font-weight:700;font-size:1.6rem;margin:0;color:var(--warn)}
 .btn{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:8px 12px;font-weight:600;font-size:.85rem;white-space:nowrap}
+.fab.run.green{border-color:var(--ok);color:var(--ok)}
 .timer{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
 .timer .k{font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600}
 .trow{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .trow input{font:inherit;font-size:1.2rem;font-variant-numeric:tabular-nums;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:6px 8px;min-width:0}
-.clock{font-family:var(--display);font-weight:700;font-size:3.4rem;line-height:1;font-variant-numeric:tabular-nums}
-.timer.amber{border-color:var(--accent);background:var(--accent-soft)} .timer.amber .clock{color:var(--accent)}
-.timer.red{border-color:var(--warn);background:var(--warn-soft)} .timer.red .clock{color:var(--warn)}
+.clock{font-family:var(--display);font-weight:700;font-size:3.6rem;line-height:1;font-variant-numeric:tabular-nums}
+.timer.amber{border-color:var(--accent);background:var(--accent-soft)} .timer.amber .clock,.timer.amber .bp-phase{color:var(--accent)}
+.timer.green{border-color:var(--ok);background:var(--ok-soft)} .timer.green .clock,.timer.green .bp-phase{color:var(--ok)}
+.timer.red{border-color:var(--warn);background:var(--warn-soft)} .timer.red .clock,.timer.red .bp-phase{color:var(--warn)}
+.bp-phase{font-weight:600;font-size:.95rem}
 .marks{font-size:.85rem;color:var(--muted);font-variant-numeric:tabular-nums}
-.marks b{color:var(--ink);font-weight:600}
 .tg{display:grid;grid-template-columns:auto repeat(4,1fr);gap:2px 10px;font-variant-numeric:tabular-nums;font-size:.85rem;align-items:baseline}
 .tg .h{font-size:.68rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:600}
 .tg .z{font-size:.72rem;letter-spacing:.06em;color:var(--muted);font-weight:700}
 .tg .v{font-family:var(--display);font-weight:700;font-size:1.15rem;color:var(--ink)}
 .tg .v.ist{color:var(--accent)}
-.grp{font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600;margin-top:4px}
-.cl{background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden}
-.ci{display:flex;gap:12px;align-items:flex-start;width:100%;text-align:left;border:0;background:none;padding:11px 12px;border-bottom:1px solid var(--line)}
+.bp-card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px}
+.bp-card .sn{font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.bp-card h3{font-family:var(--display);font-weight:700;font-size:1.45rem;line-height:1.1;margin:4px 0 8px}
+.bp-card ul{margin:0;padding-left:20px}.bp-card li{margin:6px 0;line-height:1.4}
+.bp-card .src{font-size:.78rem;color:var(--muted);margin-top:10px}
+.bp-card .warn{color:var(--warn);font-weight:600}
+.bp-card .alt{margin-top:10px;border-color:var(--warn);color:var(--warn)}
+.bp-slide{position:relative;height:60px;border-radius:30px;background:var(--surface);border:2px solid var(--line);overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+.bp-slide .fill{position:absolute;inset:0 auto 0 0;width:56px;background:var(--warn);opacity:.25}
+.bp-slide .thumb{position:absolute;top:3px;left:3px;width:50px;height:50px;border-radius:50%;background:var(--warn);color:#fff;display:grid;place-items:center;font-size:1.8rem;font-weight:700}
+.bp-slide .lbl{position:absolute;inset:0;display:grid;place-items:center;padding-left:52px;font-weight:600;font-size:.95rem;color:var(--muted);pointer-events:none}
+.bp-slide .lbl.amber{color:var(--accent)}.bp-slide .lbl.red{color:var(--warn)}
+.res3{display:grid;gap:8px;margin-top:10px}
+.res3 button{border:0;border-radius:10px;padding:14px;font-family:var(--display);font-weight:700;font-size:1.2rem;letter-spacing:.02em}
+.res3 .neg{background:var(--ok);color:#0C141F}.res3 .pos{background:var(--warn);color:#fff}.res3 .ref{background:var(--surface);border:2px solid var(--warn);color:var(--warn)}
+.cl{border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-top:6px}
+.ci{display:flex;gap:12px;align-items:flex-start;width:100%;text-align:left;border:0;background:none;padding:11px 12px;border-bottom:1px solid var(--line);color:var(--ink);font:inherit}
 .ci:last-child{border-bottom:0}
 .ci .box{flex:none;width:22px;height:22px;border-radius:6px;border:2px solid var(--muted);margin-top:1px;display:grid;place-items:center;color:transparent}
 .ci .box svg{width:14px;height:14px}
 .ci[aria-pressed="true"] .box{background:var(--muted);border-color:var(--muted);color:var(--bg)}
 .ci[aria-pressed="true"] .tx{color:var(--muted);text-decoration:line-through;text-decoration-thickness:1px}
-.ci .tx{line-height:1.35}
-.res{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:4px}
-.res button{border:0;background:transparent;border-radius:7px;padding:9px 4px;font-family:var(--display);font-weight:600;font-size:1rem;text-transform:uppercase;letter-spacing:.02em}
-.res button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
-.resnote{font-size:.9rem;font-weight:600}
+.bp-sum{white-space:pre-wrap;font:inherit;font-size:.9rem;font-variant-numeric:tabular-nums;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px;margin:8px 0}
 .empty{padding:22px 16px;text-align:center;color:var(--muted)}
 .note{font-size:.8rem;color:var(--muted)}
 .note.bad{color:var(--warn);font-weight:600}
@@ -304,30 +316,25 @@ tr.crewrow.found td{box-shadow:inset 3px 0 0 var(--accent)}
   </div>
 
   <div class="timer" id="bp-timer">
-    <div class="k">First test time (UTC)</div>
+    <div class="k">First test time (UTC, from the printout)</div>
     <div class="trow">
       <input type="text" id="bp-time" inputmode="numeric" maxlength="8" placeholder="HH:MM:SS" autocomplete="off" aria-label="First test time in UTC, 24-hour" style="width:7.5em">
       <button class="btn" id="bp-now" type="button">Now</button>
       <button class="btn" id="bp-start" type="button">Start</button>
     </div>
     <div class="clock" id="bp-clock">00:00</div>
-    <div class="marks" id="bp-marks">Enter the first test time from the printout, or tap Now, then Start.</div>
+    <div class="bp-phase" id="bp-phase"></div>
+    <div class="marks" id="bp-marks">Tap Now when the first reading is positive, or type the time from the printout and tap Start.</div>
   </div>
 
-  <div id="bp-list"></div>
+  <div class="bp-card" id="bp-step" hidden></div>
+  <div class="bp-slide" id="bp-slide" hidden><div class="fill"></div><div class="thumb">›</div><span class="lbl" id="bp-lbl">Slide or hold for next step</span></div>
 
-  <div class="grp">Result of the repeat test</div>
-  <div class="res" id="bp-res" role="group" aria-label="Result of the repeat test">
-    <button type="button" data-r="neg" aria-pressed="false">Negative</button>
-    <button type="button" data-r="pos" aria-pressed="false">Positive</button>
-    <button type="button" data-r="ref" aria-pressed="false">Refused</button>
+  <div class="crow">
+    <button class="btn" id="bp-back" type="button">‹ Previous step</button>
+    <button class="btn" id="bp-reset" type="button">New case (clear all)</button>
   </div>
-  <div class="resnote" id="bp-resnote" hidden></div>
-
-  <div id="bp-list2"></div>
-
-  <button class="btn" id="bp-reset" type="button">New case (clear all)</button>
-  <div class="note">From Medical Handbook Vol 1, section 11 (steps 1–5), and CAR Section 5, Series F, Part III. Keep the app open on screen for the 20-minute beep.</div>
+  <div class="note">Steps from Akasa Medical Circular 04/2026 (BA positive SOP) and 05/2026, Medical Handbook Vol 1 and CAR Section 5, Series F, Part III. The home-screen widget shows the same case; its alerts at 10, 15, 20 and 25 minutes ring with the phone locked.</div>
  </div>
 </div>
 <script>
@@ -1108,159 +1115,239 @@ tr.crewrow.found td{box-shadow:inset 3px 0 0 var(--accent)}
 </script>
 <script>
 (function(){
-  // ---------- BA positive case: checklist + UTC count-up timer ----------
+  // ---------- BA positive case: one step at a time, UTC count-up timer, shared with the home-screen widget ----------
+  // Steps follow Akasa Medical Circular 04/2026. Keep the order equal to STEPS in android-app/native/java/BaWidgetProvider.java.
   const $ = id => document.getElementById(id);
-  const MIN = 60000, BEEP_AT = 20*MIN, RED_AT = 25*MIN;
-  const STEPS = [
-    {g:"Right away", items:[
-      "Crew stays in the BA room. Does not go to the aircraft.",
-      "Note the reading; crew and you attest it. Write the first test time in UTC under your signature on Appendix I.",
-      "Print the first test. Crew and you sign the printout.",
-      "Inform IOCC (Integrated Operations Control Centre) now and ask for a witness to come to the BA room.",
-      "Give Appendix I (BAT book). Crew fills it, ticks same or alternate machine and signs; you sign that the choice was theirs.",
-      "Record the machine make, serial number and calibration status.",
-      "Crew may wash the face and rinse the mouth. Tell them to come back in 15 minutes."
-    ]},
-    {g:"Before the repeat test", items:[
-      "Witness and crew back in the BA room by 15 min (5 min before the repeat).",
-      "Chosen machine working: battery charged, fresh new tube.",
-      "Control test on the chosen machine. Reading correct."
-    ]},
-    {g:"Repeat test (20–25 min)", items:[
-      "Repeat test at 20 min, witness watching, camera recording. Check the time on the machine.",
-      "Record and print both readings. Crew, witness and you sign the printouts; witness countersigns Appendix I.",
-      "No third test under any circumstances."
-    ]}
+  const MIN = 60000, MARKS = [10,15,20,25], RESULT_STEP = 8;
+  const BP_STEPS = [
+    {t:"Tell the subject: first test is positive", d:["Any reading above <b>0.000% BAC</b> (blood alcohol concentration) is positive.","Subject stays in the BA room and does not go to the aircraft."], s:"MC 04/2026 step 2; CAR 5F Part III"},
+    {t:"Phone IOCC and the department. Ask for a witness now", d:["IOCC (Integrated Operations Control Centre) and the concerned department: Flight Ops for pilots, In-flight for cabin crew.","Insist the witness comes to the BA room now, <b>latest by the 15th minute</b>.","Inform the Medical Manager BLR/BOM about the first positive."], s:"MC 04/2026 steps 3 and 12"},
+    {t:"First printout: subject signs it", d:["Take the printout of the first positive test.","Subject fills it and signs; you sign.","Read the first test time <b>from the printout</b>. If it differs from the timer, type it above and tap Set."], s:"MC 04/2026 steps 6 and 7"},
+    {t:"Appendix I: subject signs and chooses the machine", d:["Subject fills and signs Appendix I (the positive-test form in the BAT book).","Subject ticks <b>same</b> or <b>alternate</b> machine for the second test. You sign that the choice was theirs.","<span class=\"warn\">Never offer a third test to get a signature.</span>"], s:"MC 04/2026 step 4 and Intent; CAR 5F Part III Appendix I", refuse:true},
+    {t:"Note the machine. Subject may rinse", d:["Write the machine make, serial number and calibration status.","Subject may wash the face and rinse the mouth, and must be <b>back within 10 minutes</b>.","You may test other crew meanwhile, but keep the control test and second test times."], s:"Handbook Vol 1; MC 04/2026 steps 10 and 11"},
+    {t:"15th minute: are the witness and subject here?", d:["<b>Witness not here:</b> escalate to the department manager and the Medical Manager.","<b>Subject not back:</b> call the subject; inform the department and the Medical Manager.","Chosen machine ready: battery charged, fresh tube."], s:"MC 04/2026 steps 16 and 17; MC 05/2026"},
+    {t:"Control test on the chosen machine", d:["Only on the machine the subject chose, with the <b>witness watching</b>.","Done on medical staff. It must read 0.000.","Control test printout: you and the witness sign."], s:"MC 04/2026 steps 8, 13 and 14; MC 05/2026 para 3.2.2"},
+    {t:"Second test: 20 to 25 minutes after the first", d:["Only after Appendix I and the first printout are signed.","Witness present and countersigns. Camera recording. Printouts signed by subject, witness and you.","<span class=\"warn\">Under no circumstances a third test.</span>"], s:"MC 04/2026 steps 9, 15 and 18; MC 05/2026 para 3.2.2"}
   ];
-  const AFTER = {g:"Within 24 hours", items:[
-    "Soft copy of all documents to Chief of Flight Safety, Deputy Chief of Flight Safety, Director Flight Operations, Director In-flight and HOD (Head of Department) Medical.",
-    "Incident report: Head of Medical to Chief of Flight Safety (forwards to DGCA). Hard copy kept in the station BA room.",
-    "Save the camera clip with the case file (recordings kept 6 months)."
-  ]};
-  const RESULT = {
-    neg:"Negative: first test treated as false positive. Crew released for the flight.",
-    pos:"Positive: crew de-rostered. Note the pilot's or engineer's licence number in the BAT book. Action as per CAR Section 5, Series F, Part III.",
-    ref:"Refused: record the refusal. Crew does not operate the flight."
+  const REPORT = [
+    "Send the first mail now (format in MC 05/2026): readings, UTC times, machine serial numbers, witness name, staff number and designation.",
+    "Pilot: write the licence number (ATPL or CPL) in the BAT (breath alcohol test) book.",
+    "Second mail by the Assistant Manager or Manager with all documents attached.",
+    "Within 24 hours: soft copies to Chief of Flight Safety, Deputy Chief of Flight Safety, Director Flight Operations or Director In-flight, and HOD (Head of Department) Medical.",
+    "Hard copy kept in the station BA room. Save the camera clip (recordings kept 6 months)."
+  ];
+  const AFTER = {
+    neg:{h:"Negative: clear and file", items:["Crew may be cleared for duty. The first test is treated as a false positive.","Tell IOCC and the Medical Manager the result.","Keep Appendix I with the first, control and second printouts.","Save the camera clip (recordings kept 6 months)."]},
+    pos:{h:"Positive: de-roster and report", items:["Tell IOCC now: crew is de-rostered with immediate effect."].concat(REPORT,["Second reading 0.001 to 0.009 and first time ever: counselling route, de-rostered at least 15 days (MC 05/2026). Above 0.009: suspension under the CAR, decided by the department."])},
+    ref:{h:"Refused: crew does not fly", items:["Record the refusal in Appendix I and the register.","Tell IOCC now: crew does not operate the flight.","Report it like a positive case."].concat(REPORT)}
   };
   const tick='<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3 3 7-7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 
-  // case state, kept on this phone so it survives closing the app
-  let cs = {start:null, checks:{}, result:null, beeped:false};
-  try{ const v=JSON.parse(localStorage.getItem("baCase")||"null"); if(v && typeof v==="object") cs=Object.assign(cs,v); }catch(e){}
-  const save=()=>{ try{ localStorage.setItem("baCase",JSON.stringify(cs)); }catch(e){} };
+  // case state, kept on this phone (and in the widget) so it survives closing the app
+  const blank = () => ({start:null, i:0, res:null, stop:null, refused:null, log:{}, ticks:{}, fired:[], upd:0});
+  let cs = blank();
+  try{ const v=JSON.parse(localStorage.getItem("baCase2")||"null"); if(v && typeof v==="object") cs=Object.assign(blank(),v); }catch(e){}
+  const nativeApp = !!(window.Capacitor && typeof window.Capacitor.nativePromise==="function");
+  const NB = (m,o) => window.Capacitor.nativePromise("BaWidget", m, o||{});
+  const keep = () => { try{ localStorage.setItem("baCase2",JSON.stringify(cs)); }catch(e){} };
+  const save = () => { cs.upd=Date.now(); keep(); if(nativeApp) NB("setState",{state:JSON.stringify(cs)}).catch(()=>{}); };
 
   const pad=n=>String(n).padStart(2,"0");
   const utcHMS=ms=>{ const d=new Date(ms); return pad(d.getUTCHours())+":"+pad(d.getUTCMinutes())+":"+pad(d.getUTCSeconds()); };
   const utcHM=ms=>{ const d=new Date(ms); return pad(d.getUTCHours())+":"+pad(d.getUTCMinutes()); };
+  const istHM=ms=>utcHM(ms+330*MIN);
+  const mmss=ms=>{ ms=Math.max(0,ms); const s=Math.floor(ms/1000); return pad(Math.floor(s/60))+":"+pad(s%60); };
 
-  function buildList(el, groups, prefix){
-    el.textContent="";
-    groups.forEach((grp,gi)=>{
-      const h=document.createElement("div"); h.className="grp"; h.textContent=grp.g; el.appendChild(h);
-      const box=document.createElement("div"); box.className="cl"; el.appendChild(box);
-      grp.items.forEach((t,ii)=>{
-        const id=prefix+gi+"-"+ii;
-        const b=document.createElement("button"); b.type="button"; b.className="ci"; b.id="ci-"+id;
-        b.setAttribute("aria-pressed",String(!!cs.checks[id]));
-        const bx=document.createElement("span"); bx.className="box"; bx.innerHTML=tick;
-        const tx=document.createElement("span"); tx.className="tx"; tx.textContent=t;
-        b.append(bx,tx);
-        b.addEventListener("click",()=>{ cs.checks[id]=!cs.checks[id]; if(!cs.checks[id]) delete cs.checks[id]; save(); b.setAttribute("aria-pressed",String(!!cs.checks[id])); });
-        box.appendChild(b);
-      });
-    });
-  }
-  function renderResult(){
-    document.querySelectorAll("#bp-res button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.r===cs.result)));
-    const n=$("bp-resnote"); n.hidden=!cs.result; n.textContent=cs.result?RESULT[cs.result]:"";
-    n.style.color = cs.result==="neg" ? "var(--ink)" : "var(--warn)";
-  }
-  function renderAll(){
-    buildList($("bp-list"), STEPS, "s");
-    buildList($("bp-list2"), [AFTER], "a");
-    $("bp-time").value = cs.start ? utcHMS(cs.start) : "";
-    renderResult(); tickTimer();
-  }
-
-  // ---- sound ----
+  // ---- sound (browser only; the Android app rings through the widget's alerts) ----
   let actx=null;
-  function unlockAudio(){
-    try{ actx = actx || new (window.AudioContext||window.webkitAudioContext)(); if(actx.state==="suspended") actx.resume(); }catch(e){}
-  }
-  function beep(){
+  function unlockAudio(){ try{ actx = actx || new (window.AudioContext||window.webkitAudioContext)(); if(actx.state==="suspended") actx.resume(); }catch(e){} }
+  function beep(n){
     try{
       unlockAudio(); if(!actx) return;
       const t0=actx.currentTime+0.05;
-      for(let i=0;i<6;i++){                    // beep-beep-beep, twice
-        const st=t0+i*0.28+(i>=3?0.5:0);
-        const o=actx.createOscillator(), g=actx.createGain();
+      for(let i=0;i<n;i++){
+        const st=t0+i*0.3, o=actx.createOscillator(), g=actx.createGain();
         o.type="square"; o.frequency.value=1250;
-        g.gain.setValueAtTime(0.0001,st); g.gain.exponentialRampToValueAtTime(0.35,st+0.01);
-        g.gain.exponentialRampToValueAtTime(0.0001,st+0.18);
+        g.gain.setValueAtTime(0.0001,st); g.gain.exponentialRampToValueAtTime(0.35,st+0.01); g.gain.exponentialRampToValueAtTime(0.0001,st+0.18);
         o.connect(g).connect(actx.destination); o.start(st); o.stop(st+0.2);
       }
     }catch(e){}
-    try{ navigator.vibrate && navigator.vibrate([250,120,250,400,250,120,250]); }catch(e){}
+    try{ navigator.vibrate && navigator.vibrate([250,120,250,120,250]); }catch(e){}
+  }
+
+  // ---- step card ----
+  function at(i){ return cs.log && cs.log[i] ? cs.log[i] : null; }
+  function summary(){
+    const f=t=>t?utcHM(t)+" UTC / "+istHM(t)+" IST (+"+mmss(t-cs.start)+")":"not marked";
+    const R={neg:"Negative",pos:"Positive",ref:"Refused"};
+    let s="BA positive case\nFirst test: "+utcHMS(cs.start)+" UTC / "+istHM(cs.start)+" IST\nControl test: "+f(at(6))+"\nSecond test: "+f(at(7))+"\nSecond test result: "+(R[cs.res]||"pending");
+    if(cs.refused) s+="\nRefused to sign Appendix I: "+utcHM(cs.refused)+" UTC";
+    return s;
+  }
+  function renderStep(){
+    const box=$("bp-step"), sl=$("bp-slide");
+    box.hidden = sl.hidden = !cs.start;
+    $("bp-back").disabled = !cs.start || cs.i===0;
+    if(!cs.start) return;
+    const n=BP_STEPS.length+1;
+    if(cs.i<BP_STEPS.length){
+      const s=BP_STEPS[cs.i]; sl.hidden=false;
+      box.innerHTML='<div class="sn">Step '+(cs.i+1)+' of '+n+'</div><h3>'+s.t+'</h3><ul>'+s.d.map(x=>'<li>'+x+'</li>').join("")+'</ul>'
+        +(s.refuse ? (cs.refused ? '<p class="warn">Refusal recorded at '+utcHM(cs.refused)+' UTC. Tell the subject this is treated as BA positive.</p>' : '<button class="btn alt" id="bp-ref" type="button">Subject refuses to sign</button>') : '')
+        +'<div class="src">Source: '+s.s+'</div>';
+      const rb=$("bp-ref"); if(rb) rb.addEventListener("click",()=>{ cs.refused=Date.now(); save(); renderStep(); });
+      setLabel();
+    }else if(cs.i===RESULT_STEP){
+      sl.hidden=true;
+      box.innerHTML='<div class="sn">Step '+n+' of '+n+'</div><h3>Second test result</h3><div class="res3"><button class="neg" data-r="neg" type="button">0.000 · Negative</button><button class="pos" data-r="pos" type="button">Above 0.000 · Positive</button><button class="ref" data-r="ref" type="button">Refused the second test</button></div><div class="src">Source: Handbook Vol 1; MC 05/2026</div>';
+      box.querySelectorAll(".res3 button").forEach(b=>b.addEventListener("click",()=>{ cs.res=b.dataset.r; cs.stop=at(7)||Date.now(); cs.i=RESULT_STEP+1; save(); vib(80); renderAll(); }));
+    }else{
+      sl.hidden=true;
+      const a=AFTER[cs.res]||AFTER.pos;
+      box.innerHTML='<div class="sn">After the second test</div><h3>'+a.h+'</h3><div class="cl" id="bp-after"></div><div class="sn" style="margin-top:14px">Times for Appendix I</div><pre class="bp-sum" id="bp-sum"></pre><button class="btn" id="bp-copy" type="button">Copy times</button><div class="src">Times are when each step was marked done. The printouts are the official record.</div>';
+      const cl=$("bp-after");
+      a.items.forEach((t,k)=>{
+        const id=cs.res+k, b=document.createElement("button"); b.type="button"; b.className="ci";
+        b.setAttribute("aria-pressed",String(!!cs.ticks[id]));
+        const bx=document.createElement("span"); bx.className="box"; bx.innerHTML=tick;
+        const tx=document.createElement("span"); tx.className="tx"; tx.textContent=t;
+        b.append(bx,tx);
+        b.addEventListener("click",()=>{ cs.ticks[id]=!cs.ticks[id]; if(!cs.ticks[id]) delete cs.ticks[id]; save(); b.setAttribute("aria-pressed",String(!!cs.ticks[id])); });
+        cl.appendChild(b);
+      });
+      $("bp-sum").textContent=summary();
+      $("bp-copy").addEventListener("click",async e=>{
+        const b=e.currentTarget;
+        try{ await navigator.clipboard.writeText(summary()); b.textContent="Copied"; }
+        catch(_){ const r=document.createRange(); r.selectNodeContents($("bp-sum")); const s=getSelection(); s.removeAllRanges(); s.addRange(r); b.textContent="Selected: copy it"; }
+      });
+    }
+  }
+  function setLabel(){
+    const l=$("bp-lbl"); if(!l || !cs.start) return;
+    const m=(Date.now()-cs.start)/MIN;
+    if(cs.i===7 && m<15){ l.textContent="Too early: before the 15th minute"; l.className="lbl red"; }
+    else if(cs.i===7 && m<20){ l.textContent="Before the 20th minute (Akasa: 20–25)"; l.className="lbl amber"; }
+    else if(cs.i===7){ l.textContent="Slide when the second test is done"; l.className="lbl"; }
+    else { l.textContent="Slide or hold for next step"; l.className="lbl"; }
+  }
+  function renderAll(){
+    $("bp-time").value = cs.start ? utcHMS(cs.start) : "";
+    $("bp-start").textContent = cs.start ? "Set" : "Start";
+    $("bp-marks").dataset.key="";
+    renderStep(); tickTimer();
+  }
+  const vib = p => { try{ navigator.vibrate && navigator.vibrate(p); }catch(e){} };
+  function next(){
+    if(!cs.start || cs.i>=BP_STEPS.length) return;
+    cs.log=cs.log||{}; cs.log[cs.i]=Date.now(); cs.i++; save(); vib(60); renderStep();
   }
 
   // ---- timer ----
   function tickTimer(){
-    const tm=$("bp-timer"), fab=$("bapos-open");
+    const tm=$("bp-timer"), fab=$("bapos-open"), ph=$("bp-phase");
     if(!cs.start){
-      $("bp-clock").textContent="00:00"; tm.className="timer";
-      ($("bp-marks").dataset.key="", $("bp-marks")).textContent="Enter the first test time from the printout, or tap Now, then Start.";
+      $("bp-clock").textContent="00:00"; tm.className="timer"; ph.textContent="";
+      const m=$("bp-marks"); m.dataset.key=""; m.textContent="Tap Now when the first reading is positive, or type the time from the printout and tap Start.";
       fab.className="fab"; fab.textContent="BA +ve"; return;
     }
-    const el=Date.now()-cs.start, e=Math.min(RED_AT,Math.max(0,el));   // stops at the 25-min deadline
-    const mm=Math.floor(e/MIN), ss=Math.floor((e%MIN)/1000);
-    $("bp-clock").textContent=pad(mm)+":"+pad(ss);
-    const state = el>=RED_AT ? "red" : el>=BEEP_AT ? "amber" : "";
-    tm.className="timer"+(state?" "+state:"");
+    const now=Date.now(), el=(cs.stop||now)-cs.start, m=el/MIN;
+    $("bp-clock").textContent=mmss(el);
+    let state="", txt;
+    if(cs.stop){ txt="Stopped at the second test: "+mmss(el)+" after the first"; }
+    else if(m<10) txt="Subject back in "+mmss(10*MIN-el)+" · witness by 15:00";
+    else if(m<15) txt="Witness and subject in the room in "+mmss(15*MIN-el);
+    else if(m<20){ txt="Anyone missing? Escalate. Second test opens in "+mmss(20*MIN-el); state="amber"; }
+    else if(m<25){ txt="Second test now · window closes in "+mmss(25*MIN-el); state="green"; }
+    else { txt="Past 25 minutes. Call the Medical Manager and record the actual time. No third test."; state="red"; }
+    ph.textContent=txt; tm.className="timer"+(state?" "+state:"");
     // key times in UTC (for records) and IST (to tell the crew)
-    const m=$("bp-marks"), pts=[cs.start, cs.start+15*MIN, cs.start+BEEP_AT, cs.start+RED_AT];
+    const mk=$("bp-marks"), pts=[cs.start, cs.start+10*MIN, cs.start+15*MIN, cs.start+20*MIN];
     const key=pts.join(",");
-    if(m.dataset.key!==key){
-      m.dataset.key=key; m.textContent="";
+    if(mk.dataset.key!==key){
+      mk.dataset.key=key; mk.textContent="";
       const g=document.createElement("div"); g.className="tg";
-      const cell=(cls,txt)=>{ const c=document.createElement("span"); c.className=cls; c.textContent=txt; g.appendChild(c); };
-      cell("h",""); ["First","Back by","Repeat","Closes"].forEach(t=>cell("h",t));
+      const cell=(cls,t)=>{ const c=document.createElement("span"); c.className=cls; c.textContent=t; g.appendChild(c); };
+      cell("h",""); ["First","Back by","Witness","2nd test"].forEach(t=>cell("h",t));
       cell("z","UTC"); pts.forEach(t=>cell("v",utcHM(t)));
-      cell("z","IST"); pts.forEach(t=>cell("v ist",utcHM(t+330*MIN)));
-      m.appendChild(g);
+      cell("z","IST"); pts.forEach(t=>cell("v ist",istHM(t)));
+      mk.appendChild(g);
     }
-    fab.className="fab run"+(state?" "+state:""); fab.textContent="BA "+pad(mm)+":"+pad(ss);
-    if(!cs.beeped && el>=BEEP_AT && el<RED_AT){ cs.beeped=true; save(); beep(); }
+    fab.className="fab run"+(state?" "+state:""); fab.textContent="BA "+mmss(el);
+    if(!cs.stop){
+      MARKS.forEach(mm=>{
+        if(m>=mm && !(cs.fired||[]).includes(mm)){
+          cs.fired=(cs.fired||[]).concat(mm); keep();
+          if(!nativeApp && m<mm+1) beep(mm===25?6:mm===15?4:3);
+        }
+      });
+    }
+    if(cs.i===7) setLabel();
   }
 
+  function startAt(t){
+    const fresh=!cs.start;
+    if(fresh){ cs=blank(); }
+    cs.start=t; cs.fired=MARKS.filter(mm=>Date.now()-t>=mm*MIN);
+    save(); renderAll();
+    if(fresh && nativeApp) window.Capacitor.nativePromise("LocalNotifications","requestPermissions",{}).catch(()=>{});
+  }
   function startFromInput(){
     // accepts 13:30, 13:30:05, 1330 or 133005 (24-hour, UTC)
-    const digits=$("bp-time").value.replace(/\D/g,"");
-    if(digits.length!==4 && digits.length!==6){ ($("bp-marks").dataset.key="", $("bp-marks")).textContent="Type the UTC time as HH:MM or HH:MM:SS, for example 13:30 or 133005."; return; }
+    const digits=$("bp-time").value.replace(/\D/g,""), mk=$("bp-marks");
+    if(digits.length!==4 && digits.length!==6){ mk.dataset.key=""; mk.textContent="Type the UTC time as HH:MM or HH:MM:SS, for example 13:30 or 133005."; return; }
     const h=+digits.slice(0,2), mi=+digits.slice(2,4), se=digits.length===6?+digits.slice(4,6):0;
-    if(h>23||mi>59||se>59){ ($("bp-marks").dataset.key="", $("bp-marks")).textContent="That time is not valid. Use 24-hour UTC, for example 13:30."; return; }
-    $("bp-time").value=pad(h)+":"+pad(mi)+":"+pad(se);
+    if(h>23||mi>59||se>59){ mk.dataset.key=""; mk.textContent="That time is not valid. Use 24-hour UTC, for example 13:30."; return; }
     const n=new Date();
-    let t=Date.UTC(n.getUTCFullYear(),n.getUTCMonth(),n.getUTCDate(),h,mi,se||0);
+    let t=Date.UTC(n.getUTCFullYear(),n.getUTCMonth(),n.getUTCDate(),h,mi,se);
     if(t-Date.now()>MIN) t-=86400000;        // e.g. 23:58 entered just after midnight UTC
-    cs.start=t; cs.beeped = (Date.now()-t)>=BEEP_AT; save(); tickTimer();
+    startAt(t);
   }
 
-  $("bapos-open").addEventListener("click",()=>{ unlockAudio(); $("bapos").hidden=false; document.body.style.overflow="hidden"; renderAll(); });
+  // ---- slide or hold to move on ----
+  (function(){
+    const sl=$("bp-slide"), th=sl.querySelector(".thumb"), fi=sl.querySelector(".fill");
+    let down=false, drag=false, sx=0, x=0, h0=0, raf=0; const HOLD=700;
+    const set=v=>{ x=v; th.style.transform="translateX("+v+"px)"; fi.style.width=(v+56)+"px"; };
+    const max=()=>sl.clientWidth-60;
+    const reset=()=>{ down=false; drag=false; cancelAnimationFrame(raf); th.style.transition="transform .2s"; fi.style.transition="width .2s"; set(0); setTimeout(()=>{ th.style.transition=""; fi.style.transition=""; },200); };
+    const hold=()=>{ if(!down||drag) return; const p=(performance.now()-h0)/HOLD; set(Math.min(p,1)*max()); if(p>=1){ reset(); next(); return; } raf=requestAnimationFrame(hold); };
+    sl.addEventListener("pointerdown",e=>{ unlockAudio(); down=true; drag=false; sx=e.clientX; h0=performance.now(); try{ sl.setPointerCapture(e.pointerId); }catch(_){} raf=requestAnimationFrame(hold); });
+    sl.addEventListener("pointermove",e=>{ if(!down) return; const dx=e.clientX-sx; if(!drag && Math.abs(dx)>10){ drag=true; cancelAnimationFrame(raf); } if(drag) set(Math.max(0,Math.min(dx,max()))); });
+    sl.addEventListener("pointerup",()=>{ if(!down) return; if(drag && x>max()*0.85){ reset(); next(); } else reset(); });
+    sl.addEventListener("pointercancel",reset);
+    sl.tabIndex=0; sl.setAttribute("role","button"); sl.setAttribute("aria-label","Next step");
+    sl.addEventListener("keydown",e=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); next(); } });
+  })();
+
+  // ---- widget sync (Android app) ----
+  function openSheet(){ unlockAudio(); $("bapos").hidden=false; document.body.style.overflow="hidden"; renderAll(); }
+  function pull(){
+    if(!nativeApp) return;
+    NB("getState").then(r=>{
+      let n=null; try{ n = r && r.state ? JSON.parse(r.state) : null; }catch(e){}
+      if(n && typeof n==="object" && (n.upd||0)>(cs.upd||0)){ cs=Object.assign(blank(),n); keep(); renderAll(); }
+      else if(cs.upd && (!n || (n.upd||0)<cs.upd)) NB("setState",{state:JSON.stringify(cs)}).catch(()=>{});
+      if(r && r.open){ NB("clearOpen").catch(()=>{}); openSheet(); }
+    }).catch(()=>{});   // older app without the widget: nothing to sync
+  }
+
+  $("bapos-open").addEventListener("click",openSheet);
   $("bapos-close").addEventListener("click",()=>{ $("bapos").hidden=true; document.body.style.overflow=""; });
-  $("bp-now").addEventListener("click",()=>{ unlockAudio(); const d=new Date(); $("bp-time").value=utcHMS(d.getTime()); startFromInput(); });
+  $("bp-now").addEventListener("click",()=>{ unlockAudio(); startAt(Date.now()); });
   $("bp-start").addEventListener("click",()=>{ unlockAudio(); startFromInput(); });
-  $("bp-time").addEventListener("change",()=>{ if(cs.start) startFromInput(); });
-  document.querySelectorAll("#bp-res button").forEach(b=>b.addEventListener("click",()=>{ cs.result = cs.result===b.dataset.r ? null : b.dataset.r; save(); renderResult(); }));
+  $("bp-back").addEventListener("click",()=>{ if(!cs.start||cs.i===0) return; if(cs.i>RESULT_STEP){ cs.res=null; cs.stop=null; } cs.i--; save(); renderAll(); });
   let armed=false;
   $("bp-reset").addEventListener("click",e=>{
     const b=e.currentTarget;
     if(!armed){ armed=true; b.textContent="Tap again to clear this case"; setTimeout(()=>{ armed=false; b.textContent="New case (clear all)"; },4000); return; }
     armed=false; b.textContent="New case (clear all)";
-    cs={start:null, checks:{}, result:null, beeped:false}; save(); renderAll();
+    cs=blank(); save(); renderAll();
   });
   document.addEventListener("keydown",e=>{ if(e.key==="Escape" && !$("bapos").hidden) $("bapos-close").click(); });
+  document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="visible") pull(); });
 
-  tickTimer(); setInterval(tickTimer, 500);
+  renderAll(); pull(); setInterval(tickTimer, 500);
 })();
 </script>
 </body>

@@ -25,6 +25,13 @@ A small installable web app: Akasa Air departures from Bengaluru (BLR) for each 
 - Pilots (left column): CP, SPFO, FO. Cabin crew (right column): IFM, SCC, CC1, CC2, TCC and anything else.
 - Never commit crew names in plain text anywhere: not in files, commit messages, branch names or pull requests.
 
+## BA positive (button, sheet and home-screen widget)
+
+- "BA +ve" button (bottom right) opens a one-step-at-a-time sheet for a positive first reading, following Akasa Medical Circular 04/2026 (and 05/2026): tap Now, or type the first test time from the printout (UTC) and tap Start. A count-up timer shows the 10 / 15 / 20–25 minute marks in UTC and IST. Slide the red button, or hold it, to move to the next step. Step 9 records the second test result (negative, positive, refused) and opens the matching checklist and the times for Appendix I.
+- Android app only: a home-screen widget (long-press the home screen → Widgets → Duty Board → BA positive). It starts a case with one tap, shows the running timer and the current step, and moves on with Next (two taps within 4 seconds, so a stray touch does not count). Alerts at 10, 15, 20 and 25 minutes come from the phone's alarm system, so they ring with the app closed and the phone locked. Tapping the widget opens the sheet.
+- The sheet and the widget share one case (SharedPreferences ↔ `BaWidget` bridge; the newer copy wins). Widget code: `android-app/native/` (copied in by `android-app/build.sh`). The short step titles in `BaWidgetProvider.java` must stay in the same order as `BP_STEPS` in `index.html`.
+- No names are typed or stored in the BA positive case.
+
 ## Removed (20 Nov 2026)
 
 - The Roster, Stats and Verify tabs were removed from the app to keep it light. `roster.json` stays in the repository for the rostering work; the app no longer reads it.

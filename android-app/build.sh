@@ -23,6 +23,27 @@ PY
 # 2. App icon: plain PNGs made from icons/icon-512.png
 rm -rf "$APP/src/main/res/mipmap-anydpi-v26"
 cp -r res/. "$APP/src/main/res/"
+# 2b. BA positive home-screen widget: Java (widget, app bridge, MainActivity that registers the bridge), layout and colours
+JAVA="$APP/src/main/java/in/adityamrv/dutyboard"
+test -f "$JAVA/MainActivity.java"
+cp native/java/*.java "$JAVA/"
+cp -r native/res/. "$APP/src/main/res/"
+python3 - "$APP/src/main/AndroidManifest.xml" <<'PY'
+import sys
+p = sys.argv[1]; s = open(p).read()
+rx = '''        <receiver android:name=".BaWidgetProvider" android:exported="false" android:label="@string/ba_widget_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/ba_widget_info" />
+        </receiver>
+'''
+assert "</application>" in s
+if "BaWidgetProvider" not in s:
+    i = s.index("</application>")
+    s = s[:i] + rx + "    " + s[i:]
+open(p, "w").write(s)
+PY
 # 3. Fixed signing key (so a new build installs over the old one and keeps the phone's data),
 #    version number from the build run, and no lint stop on release builds.
 cat >> "$APP/build.gradle" <<GRADLE
