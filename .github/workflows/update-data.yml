@@ -2,8 +2,9 @@ name: Update flight data
 
 on:
   schedule:
-    # every 3 hours, at minute 17 (UTC). India time: 02:47, 05:47, 08:47, 11:47, 14:47, 17:47, 20:47, 23:47
-    - cron: "17 */3 * * *"
+    # every hour, at minute 17 (UTC) = minute 47 India time. GitHub often delays or skips
+    # scheduled runs, so running hourly keeps data well inside the app's 8-hour "old" mark.
+    - cron: "17 * * * *"
   workflow_dispatch: {}
 
 permissions:
