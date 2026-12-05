@@ -28,3 +28,9 @@ A small installable web app: Akasa Air departures from Bengaluru (BLR) for each 
 ## Removed (20 Nov 2026)
 
 - The Roster, Stats and Verify tabs were removed from the app to keep it light. `roster.json` stays in the repository for the rostering work; the app no longer reads it.
+
+## Time changes (delays, reschedules)
+
+- `changes.json` holds manual time changes for single flights, key `YYYY-MM-DD|QP 1234`. `tools/fetch_days.py` applies them on every hourly update, so they are not lost. The app shows the new time in orange with the old time struck out under it, and the BA time is worked out from the new time.
+- A tick made before the change stays (the tick key uses the original time). For a re-timed flight, the late (red) check for crew is not earlier than the new BA time.
+- Source for a change: FlightStats live flight page (estimated departure), or the OCC (Operations Control Centre) message. Old dates can be deleted from the file any time.

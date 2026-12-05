@@ -32,8 +32,26 @@ def fetch_window(day, hour):
                      "to": f["airport"]["city"], "code": f["airport"]["fs"]})
     return rows, None
 
+def load_changes(out):
+    """Manual time changes (changes.json next to data.json): {"flights": {"YYYY-MM-DD|QP 1234": {"std": "HH:MM", "why": "..."}}}"""
+    p = os.path.join(os.path.dirname(os.path.abspath(out)), "changes.json")
+    try:
+        return json.load(open(p)).get("flights", {})
+    except Exception:
+        return {}
+
+def apply_changes(iso, flights, changes):
+    for f in flights:
+        c = changes.get(iso + "|" + f["no"])
+        if c and c.get("std") and c["std"] != f["std"]:
+            f["was"] = f["std"]; f["std"] = c["std"]
+            if c.get("why"):
+                f["why"] = c["why"]
+    flights.sort(key=lambda r: r["std"])
+
 def main():
     out = sys.argv[1] if len(sys.argv) > 1 else "data.json"
+    changes = load_changes(out)
     old = {}
     if os.path.exists(out):
         try:
@@ -57,6 +75,7 @@ def main():
                 if k not in seen:
                     seen.add(k); flights.append(r)
         flights.sort(key=lambda r: r["std"])
+        apply_changes(iso, flights, changes)
         if ok_windows == 0 and iso in old:   # total failure: keep last good data
             keep = dict(old[iso]); keep["stale"] = True
             days[iso] = keep

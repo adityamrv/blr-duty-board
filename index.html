@@ -92,6 +92,8 @@ td.no,td.t{white-space:nowrap}
 td.ba{font-family:var(--display);font-weight:700;font-size:1.15rem;white-space:nowrap;text-align:right}
 th.ba{text-align:right}
 .plus{font-size:.7rem;color:var(--muted);margin-left:3px}
+td.t.chg{color:var(--accent);font-weight:700}
+td.t .was{display:block;font-size:.72rem;font-weight:400;color:var(--muted)}
 tbody tr.tap{cursor:pointer;-webkit-tap-highlight-color:transparent}
 tbody tr.tap:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
 tr.done td{color:var(--muted);background-image:linear-gradient(var(--muted),var(--muted));background-size:100% 1.5px;background-position:0 50%;background-repeat:no-repeat}
@@ -341,7 +343,7 @@ tr.crewrow.found td{box-shadow:inset 3px 0 0 var(--accent)}
     Object.keys(doneMap).forEach(k=>{ if(doneMap[k]<cutoff) delete doneMap[k]; });
     try{ localStorage.setItem("baDone", JSON.stringify(doneMap)); }catch(e){}
   }
-  const fKey = f => isoDate(f.stdMs)+"|"+f.no+"|"+f.std;
+  const fKey = f => isoDate(f.stdMs)+"|"+f.no+"|"+(f.was||f.std);   // original time, so a time change keeps the tick
   // ---- crew names per flight ----
   // The day's list arrives locked in crew.json (only this phone's key can open it); the opened names,
   // manual edits and ticks are kept on this phone only.
@@ -384,6 +386,7 @@ tr.crewrow.found td{box-shadow:inset 3px 0 0 var(--accent)}
     if(!f) return dayBase+hm(p[2])*60000;
     const q=istParts(f.stdMs); let t=istMs(q.y,q.m,q.d,0,0)+hm(p[2])*60000;
     if(t>f.stdMs) t-=86400000;   // reported before midnight for a flight after midnight
+    if(f.was && t<f.baMs) t=f.baMs;   // flight re-timed (delay): roster report time is the old one, so use the new BA time
     return t;
   }
 
@@ -750,7 +753,9 @@ tr.crewrow.found td{box-shadow:inset 3px 0 0 var(--accent)}
       const to=td("to"); const city=document.createElement("span"); city.className="city"; city.textContent=f.to;
       const code=document.createElement("span"); code.className="code"; code.textContent=f.code; to.append(city,code);
       td("no").textContent=f.no;
-      const t=td("t"); t.textContent=f.std; if(f.plus){const s=document.createElement("span");s.className="plus";s.textContent="+1";t.appendChild(s);}
+      const t=td("t"); t.textContent=f.std;
+      if(f.was){ t.classList.add("chg"); const w=document.createElement("s"); w.className="was"; w.textContent=f.was; t.appendChild(w); if(f.why) t.title=f.why+" (was "+f.was+")"; }
+      if(f.plus){const s=document.createElement("span");s.className="plus";s.textContent="+1";t.appendChild(s);}
       const bac=td("ba"); bac.textContent=hhmm(f.baMs);
       if(!done && now>f.baMs+OVERDUE_MS) bac.classList.add("late");
       rows.appendChild(tr);
@@ -837,7 +842,7 @@ tr.crewrow.found td{box-shadow:inset 3px 0 0 var(--accent)}
         list.appendChild(cols);
         const foot=document.createElement("div"); foot.className="cpfoot";
         const ed=document.createElement("button"); ed.type="button"; ed.textContent="Change names";
-        ed.addEventListener("click",()=>openCrew(ck, f ? f.no+" → "+f.code : title, f ? f.to+" · STD "+f.std+" · BA "+hhmm(f.baMs)+" · "+dayLabel(f.stdMs) : sub));
+        ed.addEventListener("click",()=>openCrew(ck, f ? f.no+" → "+f.code : title, f ? f.to+" · STD "+f.std+(f.was?" (was "+f.was+(f.why?", "+f.why.toLowerCase():"")+")":"")+" · BA "+hhmm(f.baMs)+" · "+dayLabel(f.stdMs) : sub));
         const hd=document.createElement("button"); hd.type="button"; hd.textContent="Hide"; hd.addEventListener("click",()=>{ shutCrew(); render(); });
         foot.append(ed,hd); list.appendChild(foot); cc.appendChild(list);
       }
