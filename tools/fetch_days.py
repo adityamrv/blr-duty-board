@@ -164,6 +164,7 @@ def main():
             elif now - LIVE_BACK <= sched <= now + LIVE_AHEAD and apply_live(f, day):
                 pass
             elif p and p.get("src") == "live":   # not re-checked this time: keep the last live result
+                f["std"] = p["std"]               # the live (new) time, not only the "was" / tag
                 for k in KEEP:
                     if k in p:
                         f[k] = p[k]
