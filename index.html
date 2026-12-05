@@ -94,6 +94,9 @@ th.ba{text-align:right}
 .plus{font-size:.7rem;color:var(--muted);margin-left:3px}
 td.t.chg{color:var(--accent);font-weight:700}
 td.t .was{display:block;font-size:.72rem;font-weight:400;color:var(--muted)}
+td.to .tag{display:block;font-size:.72rem;font-weight:600;line-height:1.25}
+td.to .tchg{color:var(--accent)} td.to .tnew{color:var(--ok)} td.to .tbad{color:var(--warn)}
+tr.done td.to .tag{color:inherit}
 tbody tr.tap{cursor:pointer;-webkit-tap-highlight-color:transparent}
 tbody tr.tap:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
 tr.done td{color:var(--muted);background-image:linear-gradient(var(--muted),var(--muted));background-size:100% 1.5px;background-position:0 50%;background-repeat:no-repeat}
@@ -257,7 +260,7 @@ tr.crewrow.found td{box-shadow:inset 3px 0 0 var(--accent)}
   <div class="note"><button class="linkbtn" id="cs-open" type="button">Crew list: checking…</button></div>
   <div class="note">Alerts (when switched on): 5 minutes before crew report for a flight in the current shift, and when someone is still not ticked 15 minutes after their report time. No names are shown in alerts. With <b>Cockpit only</b> on, alerts and red late marks are for pilots only, and a flight is done when its pilots are ticked. <span class="webonly">In the browser they work only while this app is open. For alerts with the phone locked, install the <a href="https://github.com/adityamrv/blr-duty-board/releases/download/android-app/duty-board.apk">Android app</a>.</span><span class="nativeonly">In this Android app they also come when the app is closed or the phone is locked. Open the app at the start of each duty so it can set the alerts for that shift.</span></div>
   <div class="note"><button class="linkbtn" id="alert-test" type="button">Send a test alert in 1 minute</button></div>
-  <div class="note">BA (breath analyser) report time = STD (scheduled time of departure) minus 1 h 15 min. A flight is in a shift when its BA time falls inside duty hours. Scheduled times from FlightStats, updated every 3 hours; delays are not shown.</div>
+  <div class="note">BA (breath analyser) report time = STD (scheduled time of departure) minus 1 h 15 min. A flight is in a shift when its BA time falls inside duty hours. Times from FlightStats, checked every 30 minutes. Flights from 3 h ago to 8 h ahead are checked for delays: a changed time shows in orange with the old time struck out, and the reason in brackets under the city (delayed, early, cancelled, new flight, removed from schedule). FlightStats estimates can lag; OCC (Operations Control Centre) is the final word.</div>
   </section>
 </div>
 
@@ -650,7 +653,7 @@ tr.crewrow.found td{box-shadow:inset 3px 0 0 var(--accent)}
   }
   function closeCrew(){ $("crew").hidden = true; document.body.style.overflow = ""; crewKey = null; }
   const departed = f => Date.now() >= f.stdMs;
-  const isDone = f => departed(f) || !!doneMap[fKey(f)] || crewAllTicked(f);
+  const isDone = f => !!f.cx || departed(f) || !!doneMap[fKey(f)] || crewAllTicked(f);
   const SHIFTS = [
     {id:"morning",   name:"Morning",   s:"06:30", e:"15:00"},
     {id:"afternoon", name:"Afternoon", s:"13:30", e:"22:00"},
@@ -694,14 +697,14 @@ tr.crewrow.found td{box-shadow:inset 3px 0 0 var(--accent)}
       if(doc.stale) gaps.push(dayLabel(dayBase)+": latest update failed, showing older data");
       else if(!doc.complete && doc.gaps && doc.gaps.length) gaps.push(dayLabel(dayBase)+": "+doc.gaps.join(", "));
       (doc.flights||[]).forEach(f=>{
-        const std=dayBase+hm(f.std)*60000;
-        if(std>=win.lo && std<=win.hi) out.push({...f, stdMs:std, baMs:std-BA_MS, plus:i>0});
+        const std=dayBase+hm(f.std)*60000+(f.d?86400000:0);   // d: delayed past midnight
+        if(std>=win.lo && std<=win.hi) out.push({...f, stdMs:std, baMs:std-BA_MS, plus:i>0||!!f.d});
       });
       // flights in the loaded roster file that the public schedule does not have (extra or charter flights)
       const have=new Set((doc.flights||[]).map(f=>f.no));
       Object.keys(crewMap).forEach(k=>{ const e=crewMap[k]; if(k.slice(0,10)!==iso || !e.f || have.has(k.slice(11))) return;
         const std=dayBase+hm(e.f.std)*60000;
-        if(std>=win.lo && std<=win.hi) out.push({no:k.slice(11), std:e.f.std, to:(cityOf(e.f.code)||e.f.code)+" · roster", code:e.f.code, stdMs:std, baMs:std-BA_MS, plus:i>0, extra:true});
+        if(std>=win.lo && std<=win.hi) out.push({no:k.slice(11), std:e.f.std, to:(cityOf(e.f.code)||e.f.code), tag:"extra flight - roster file", code:e.f.code, stdMs:std, baMs:std-BA_MS, plus:i>0, extra:true});
       });
     });
     out.sort((a,b)=>a.stdMs-b.stdMs || a.no.localeCompare(b.no));
@@ -741,7 +744,7 @@ tr.crewrow.found td{box-shadow:inset 3px 0 0 var(--accent)}
       else if(now>=f.baMs && now<=f.baMs+OVERDUE_MS) tr.classList.add("inprog");
       else if(f===nextUp) tr.classList.add("nextrow");
       const td=(cls)=>{ const c=document.createElement("td"); c.className=cls; tr.appendChild(c); return c; };
-      if(!departed(f) && now>=f.baMs){   // can be ticked only from the BA time
+      if(!f.cx && !departed(f) && now>=f.baMs){   // can be ticked only from the BA time
         // tap the row to tick the BA off (tap again to undo); departed flights are crossed out automatically
         tr.classList.add("tap"); tr.tabIndex=0; tr.setAttribute("role","button");
         tr.setAttribute("aria-pressed",String(done));
@@ -752,9 +755,10 @@ tr.crewrow.found td{box-shadow:inset 3px 0 0 var(--accent)}
       }
       const to=td("to"); const city=document.createElement("span"); city.className="city"; city.textContent=f.to;
       const code=document.createElement("span"); code.className="code"; code.textContent=f.code; to.append(city,code);
+      if(f.tag){ const g=document.createElement("span"); g.className="tag "+(f.cx||/^removed/.test(f.tag)?"tbad":/^new|^extra/.test(f.tag)?"tnew":"tchg"); g.textContent="("+f.tag+")"; to.appendChild(g); }
       td("no").textContent=f.no;
       const t=td("t"); t.textContent=f.std;
-      if(f.was){ t.classList.add("chg"); const w=document.createElement("s"); w.className="was"; w.textContent=f.was; t.appendChild(w); if(f.why) t.title=f.why+" (was "+f.was+")"; }
+      if(f.was){ t.classList.add("chg"); const w=document.createElement("s"); w.className="was"; w.textContent=f.was; t.appendChild(w); }
       if(f.plus){const s=document.createElement("span");s.className="plus";s.textContent="+1";t.appendChild(s);}
       const bac=td("ba"); bac.textContent=hhmm(f.baMs);
       if(!done && now>f.baMs+OVERDUE_MS) bac.classList.add("late");
@@ -842,7 +846,7 @@ tr.crewrow.found td{box-shadow:inset 3px 0 0 var(--accent)}
         list.appendChild(cols);
         const foot=document.createElement("div"); foot.className="cpfoot";
         const ed=document.createElement("button"); ed.type="button"; ed.textContent="Change names";
-        ed.addEventListener("click",()=>openCrew(ck, f ? f.no+" → "+f.code : title, f ? f.to+" · STD "+f.std+(f.was?" (was "+f.was+(f.why?", "+f.why.toLowerCase():"")+")":"")+" · BA "+hhmm(f.baMs)+" · "+dayLabel(f.stdMs) : sub));
+        ed.addEventListener("click",()=>openCrew(ck, f ? f.no+" → "+f.code : title, f ? f.to+" · STD "+f.std+(f.was?" (was "+f.was+")":"")+(f.tag?" ("+f.tag+")":"")+" · BA "+hhmm(f.baMs)+" · "+dayLabel(f.stdMs) : sub));
         const hd=document.createElement("button"); hd.type="button"; hd.textContent="Hide"; hd.addEventListener("click",()=>{ shutCrew(); render(); });
         foot.append(ed,hd); list.appendChild(foot); cc.appendChild(list);
       }

@@ -2,9 +2,9 @@ name: Update flight data
 
 on:
   schedule:
-    # every hour, at minute 17 (UTC) = minute 47 India time. GitHub often delays or skips
-    # scheduled runs, so running hourly keeps data well inside the app's 8-hour "old" mark.
-    - cron: "17 * * * *"
+    # every 30 minutes (minutes 17 and 47 UTC) so delays show up quickly. GitHub often delays
+    # or skips scheduled runs; this keeps data well inside the app's 8-hour "old" mark.
+    - cron: "17,47 * * * *"
   workflow_dispatch: {}
 
 permissions:
@@ -17,7 +17,7 @@ concurrency:
 jobs:
   update:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5

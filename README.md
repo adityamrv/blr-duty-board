@@ -3,7 +3,7 @@
 A small installable web app: Akasa Air departures from Bengaluru (BLR) for each medical-services duty shift, with the crew breath analyser (BA) report time (scheduled departure minus 1 h 15 min) and a countdown to the next BA.
 
 - Shifts: Morning 06:30–15:00, Afternoon 13:30–22:00, Night 22:00–06:30 (India time).
-- Data: public FlightStats schedule, refreshed every 3 hours by the GitHub Action in `.github/workflows/update-data.yml` (`tools/fetch_days.py` writes `data.json`). Scheduled times only; delays are not shown.
+- Data: public FlightStats schedule, refreshed every 30 minutes by the GitHub Action in `.github/workflows/update-data.yml` (`tools/fetch_days.py` writes `data.json`). Live status (estimated / actual departure, cancellation) is read from each flight's own FlightStats page for flights scheduled from 3 h ago to 8 h ahead.
 - Install: open the site in Chrome on Android → ⋮ → Install and create shortcut.
 
 ## Crew list (captain, first officer, cabin crew per flight)
@@ -31,6 +31,8 @@ A small installable web app: Akasa Air departures from Bengaluru (BLR) for each 
 
 ## Time changes (delays, reschedules)
 
-- `changes.json` holds manual time changes for single flights, key `YYYY-MM-DD|QP 1234`. `tools/fetch_days.py` applies them on every hourly update, so they are not lost. The app shows the new time in orange with the old time struck out under it, and the BA time is worked out from the new time.
-- A tick made before the change stays (the tick key uses the original time). For a re-timed flight, the late (red) check for crew is not earlier than the new BA time.
-- Source for a change: FlightStats live flight page (estimated departure), or the OCC (Operations Control Centre) message. Old dates can be deleted from the file any time.
+- Automatic: each update reads the live status of flights scheduled from 3 h ago to 8 h ahead. A difference of 10 min or more moves the flight to its new time (`was` keeps the original, `d: 1` if past midnight) and adds a `tag` the app shows in brackets under the city: `(delayed 1 h 18 min)`, `(early 15 min)`, `(departed 32 min late)`, `(cancelled)`. A flight that is new on the day's schedule since the last update gets `(new flight)`; one that disappears gets `(removed from schedule - check OCC)`; roster-only extras show `(extra flight - roster file)`.
+- Colours: orange = time change, green = new / extra, red = cancelled / removed. Cancelled flights are struck out and give no alerts.
+- Manual: `changes.json` (key `YYYY-MM-DD|QP 1234`, fields `std`, `nextDay`, `cancelled`, `why`) wins over live status, e.g. for an OCC message.
+- A tick made before a change stays (the tick key uses the original time). For a re-timed flight, the late (red) check for crew is not earlier than the new BA time.
+- Phone alerts follow the times from the last data load; the app reloads every 15 minutes while open.

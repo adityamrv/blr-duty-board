@@ -1,6 +1,4 @@
 {
-  "about": "Manual time changes for single flights (delays, reschedules). Key: India-time date|flight number as in data.json. tools/fetch_days.py applies these on every update, so the hourly refresh keeps them. Old dates can be deleted any time.",
-  "flights": {
-    "2026-12-05|QP 1313": {"std": "11:23", "why": "Delayed 1 h 18 min", "src": "FlightStats live status (estimated departure), checked 05 Dec 2026 09:57 IST"}
-  }
+  "about": "Manual changes for single flights, e.g. from an OCC (Operations Control Centre) message. These win over FlightStats live status. Key: India-time date|flight number as in data.json. Fields: std (new time HH:MM), nextDay (true if the new time is after midnight), cancelled (true), why (label shown in brackets). Old dates can be deleted any time.",
+  "flights": {}
 }
