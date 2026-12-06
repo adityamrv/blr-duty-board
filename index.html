@@ -57,7 +57,9 @@ button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .seg .lbl{display:block;font-family:var(--display);font-weight:600;font-size:1.05rem;letter-spacing:.02em;text-transform:uppercase}
 .seg .sub{display:block;font-size:.75rem;opacity:.75;font-variant-numeric:tabular-nums}
 #days{grid-template-columns:repeat(var(--n,2),1fr)}
-#shifts{grid-template-columns:repeat(3,1fr)}
+#shifts{grid-template-columns:repeat(4,1fr)}
+#shifts .lbl{font-size:.82rem;letter-spacing:0}
+#shifts .sub{font-size:.68rem}
 
 .next{background:var(--accent-soft);border:1px solid var(--accent);border-radius:12px;padding:12px 14px;display:flex;align-items:center;justify-content:space-between;gap:12px}
 .next .k{font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600}
@@ -176,7 +178,7 @@ tr.crewrow.found td{box-shadow:inset 3px 0 0 var(--accent)}
 .prog .item .r{font-family:var(--display);font-weight:600;font-size:1.1rem;color:var(--ok);white-space:nowrap;font-variant-numeric:tabular-nums}
 .prog .item.over .f,.prog .item.over .r{color:var(--warn)}
 .next .in{white-space:nowrap;font-size:1.15rem}
-@media (max-width:380px){.seg .lbl{font-size:.95rem}}
+@media (max-width:380px){.seg .lbl{font-size:.95rem}#shifts .lbl{font-size:.74rem}#shifts .sub{font-size:.62rem}}
 
 /* BA positive: floating button + full-screen checklist with UTC count-up timer */
 .fab{position:fixed;right:calc(16px + env(safe-area-inset-right,0px));bottom:calc(18px + env(safe-area-inset-bottom,0px));z-index:20;
@@ -657,6 +659,7 @@ tr.crewrow.found td{box-shadow:inset 3px 0 0 var(--accent)}
   const isDone = f => !!f.cx || departed(f) || !!doneMap[fKey(f)] || crewAllTicked(f);
   const SHIFTS = [
     {id:"morning",   name:"Morning",   s:"06:30", e:"15:00"},
+    {id:"general",   name:"General",   s:"08:00", e:"18:30"},   // covers 08:00-16:30 and 09:00-17:30 general duties
     {id:"afternoon", name:"Afternoon", s:"13:30", e:"22:00"},
     {id:"night",     name:"Night",     s:"22:00", e:"06:30"}
   ];
@@ -675,6 +678,8 @@ tr.crewrow.found td{box-shadow:inset 3px 0 0 var(--accent)}
 
   function autoPick(){
     const p=istParts(nowMs()), t=p.h*60+p.mi;
+    // General picked by hand for today: keep it (and its alerts) until 18:30
+    if (lsGet("generalDay","")===isoDate(nowMs()) && t>=hm("08:00") && t<hm("18:30")) return {dayOff:0, shift:"general"};
     if (t < hm("06:30")) return {dayOff:0, shift:"night"};
     if (t >= hm("22:00")) return {dayOff:0, shift:"night"};
     if (t >= hm("13:30")) return {dayOff:0, shift:"afternoon"};
@@ -727,7 +732,9 @@ tr.crewrow.found td{box-shadow:inset 3px 0 0 var(--accent)}
     const days=$("days"); days.style.setProperty("--n",offs.length); days.textContent="";
     offs.forEach(o=>days.appendChild(segButton("day"+o, names[o], dayLabel(dayStartMs(o)), o===state.dayOff, ()=>{state.dayOff=o; render();})));
     const shifts=$("shifts"); shifts.textContent="";
-    SHIFTS.forEach(s=>shifts.appendChild(segButton("shift-"+s.id, s.name, s.s+"–"+s.e, s.id===state.shift, ()=>{state.shift=s.id; render();})));
+    SHIFTS.forEach(s=>shifts.appendChild(segButton("shift-"+s.id, s.name, s.s+"–"+s.e, s.id===state.shift, ()=>{state.shift=s.id;
+      if(state.dayOff===0){ if(s.id==="general") lsSet("generalDay",isoDate(nowMs())); else try{ localStorage.removeItem("generalDay"); }catch(e){} }
+      render(); checkAlerts();})));
   }
   function render(){
     renderControls();
