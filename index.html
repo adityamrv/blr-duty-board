@@ -44,6 +44,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .refresh{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:8px 12px;font-weight:600;font-size:.85rem;white-space:nowrap}
 .refresh[disabled]{opacity:.6;cursor:default}
+.livemsg{font-size:.72rem;margin-top:2px;opacity:.85}
 .side{display:flex;flex-direction:column;align-items:flex-end;gap:6px}
 .utc{display:flex;align-items:baseline;gap:5px;font-family:var(--display);font-variant-numeric:tabular-nums;line-height:1}
 .utc .t{font-weight:700;font-size:1.6rem;letter-spacing:.01em}
@@ -233,7 +234,7 @@ tr.crewrow.found td{box-shadow:inset 3px 0 0 var(--accent)}
     </div>
     <div class="side">
       <div class="utc" aria-label="Current time in UTC"><span class="t" id="utc-hm">--:--</span><span class="s" id="utc-s">--</span><span class="z">UTC</span></div>
-      <button class="refresh" id="refresh" type="button">Refresh</button>
+      <button class="refresh" id="refresh" type="button">Update</button>
     </div>
   </header>
 
@@ -260,7 +261,7 @@ tr.crewrow.found td{box-shadow:inset 3px 0 0 var(--accent)}
   <div class="note"><button class="linkbtn" id="cs-open" type="button">Crew list: checking…</button></div>
   <div class="note">Alerts (when switched on): 5 minutes before crew report for a flight in the current shift, and when someone is still not ticked 15 minutes after their report time. No names are shown in alerts. With <b>Cockpit only</b> on, alerts and red late marks are for pilots only, and a flight is done when its pilots are ticked. <span class="webonly">In the browser they work only while this app is open. For alerts with the phone locked, install the <a href="https://github.com/adityamrv/blr-duty-board/releases/download/android-app/duty-board.apk">Android app</a>.</span><span class="nativeonly">In this Android app they also come when the app is closed or the phone is locked. Open the app at the start of each duty so it can set the alerts for that shift.</span></div>
   <div class="note"><button class="linkbtn" id="alert-test" type="button">Send a test alert in 1 minute</button></div>
-  <div class="note">BA (breath analyser) report time = STD (scheduled time of departure) minus 1 h 15 min. A flight is in a shift when its BA time falls inside duty hours. Times from FlightStats, checked every 30 minutes. Flights from 3 h ago to 8 h ahead are checked for delays: a changed time shows in orange with the old time struck out, and the reason in brackets under the city (delayed, early, cancelled, new flight, removed from schedule). FlightStats estimates can lag; OCC (Operations Control Centre) is the final word.</div>
+  <div class="note">BA (breath analyser) report time = STD (scheduled time of departure) minus 1 h 15 min. A flight is in a shift when its BA time falls inside duty hours. Times from FlightStats, checked by the server every 30 minutes (GitHub often runs it late). Tap <b>Update</b> in the Android app to check delays live from your phone at once. Flights from 3 h ago to 8 h ahead are checked for delays: a changed time shows in orange with the old time struck out, and the reason in brackets under the city (delayed, early, cancelled, new flight, removed from schedule). FlightStats estimates can lag; OCC (Operations Control Centre) is the final word.</div>
   </section>
 </div>
 
@@ -736,7 +737,7 @@ tr.crewrow.found td{box-shadow:inset 3px 0 0 var(--accent)}
     const emptyRow=t=>{ const tr=document.createElement("tr"), td=document.createElement("td"); td.colSpan=4; td.className="empty"; td.textContent=t; tr.appendChild(td); rows.appendChild(tr); };
 
     if(!state.loaded) emptyRow("Loading flight data…");
-    else if(missing.length && !out.length) emptyRow("No flight data yet for "+missing.map(dayLabel).join(" and ")+". Tap Refresh, or check again after the next update.");
+    else if(missing.length && !out.length) emptyRow("No flight data yet for "+missing.map(dayLabel).join(" and ")+". Tap Update, or check again after the next update.");
     else if(!out.length) emptyRow("No Akasa departures in this shift.");
     else out.forEach(f=>{
       const tr=document.createElement("tr"), done=isDone(f);
@@ -907,8 +908,9 @@ tr.crewrow.found td{box-shadow:inset 3px 0 0 var(--accent)}
     if(state.updatedAt){
       const u=Date.parse(state.updatedAt), old=(now-u)>STALE_MS;
       fr.className="fresh"+(old||state.offline?" bad":"");
-      fr.textContent=(state.offline?"Offline · ":"")+"Updated "+dayLabel(u)+", "+hhmm(u)+(old?" · data is old":"");
+      fr.textContent=(state.offline?"Offline · ":"")+"Updated "+dayLabel(u)+", "+hhmm(u)+(old&&now-liveAt>STALE_MS?" · data is old":"");
     }
+    if(liveMsg){ const lm=document.createElement("div"); lm.className="livemsg"; lm.textContent=liveMsg; fr.appendChild(lm); }
   }
 
   // ---- data ----
@@ -926,8 +928,99 @@ tr.crewrow.found td{box-shadow:inset 3px 0 0 var(--accent)}
         try{ const d=JSON.parse(localStorage.getItem("lastData")||"null"); if(d){ state.days=d.days||{}; state.updatedAt=d.updatedAt||null; } }catch(_){}
       }
     }
+    applyLive();
     state.loaded=true; render(); checkAlerts();
-    if(manual){ btn.disabled=false; btn.textContent="Refresh"; }
+    if(manual){ btn.disabled=false; btn.textContent="Update"; }
+  }
+
+  // ---- Update button: live delay check from the phone ----
+  // The GitHub job is set for every 30 min but GitHub often runs it only 2-3 times a day, so delays
+  // can be missed for hours. In the Android app the Update button reads FlightStats directly from the
+  // phone (native request, which the browser would block) for flights from 3 h ago to 8 h ahead.
+  // Results are kept on the phone and win over older server data.
+  const LIVE_BACK_MS=3*3600000, LIVE_AHEAD_MS=8*3600000, MIN_SHIFT=10;
+  let liveFix=lsGet("liveFix",{}), liveAt=Number(lsGet("liveAt",0))||0, liveMsg="";
+  const fsUA="Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 Chrome/124 Mobile Safari/537.36";
+  function fmtMin(m){ m=Math.abs(m); const h=Math.floor(m/60), mm=m%60; return h ? (mm? h+" h "+mm+" min" : h+" h") : mm+" min"; }
+  // put the phone's live results onto the flight list (only where they are newer than the server data)
+  function applyLive(){
+    const srv=Date.parse(state.updatedAt||0)||0;
+    Object.entries(state.days||{}).forEach(([iso,doc])=>(doc.flights||[]).forEach(f=>{
+      if(f.src==="manual") return;
+      const orig=f.was||f.std, fx=liveFix[iso+"|"+f.no+"|"+orig];
+      if(!fx || fx.at<=srv) return;
+      const isNew=f.tag==="new flight";
+      ["was","d","tag","cx","src"].forEach(k=>delete f[k]); f.std=orig;
+      if(fx.cx){ f.tag="cancelled"; f.cx=true; f.src="phone"; }
+      else if(fx.std){ f.was=orig; f.std=fx.std; if(fx.d) f.d=1; f.tag=fx.tag; f.src="phone"; }
+      else if(isNew){ f.tag="new flight"; f.src="sched"; }
+    }));
+  }
+  async function fsGet(path){
+    const r=await window.Capacitor.nativePromise("CapacitorHttp","request",{url:"https://www.flightstats.com/v2"+path, method:"GET",
+      headers:{"User-Agent":fsUA,"Accept":"text/html"}, responseType:"text", connectTimeout:15000, readTimeout:25000});
+    if(!r || r.status>=400) throw new Error("HTTP "+(r&&r.status));
+    const s=typeof r.data==="string"?r.data:"", k="__NEXT_DATA__ = ", i=s.indexOf(k);
+    if(i<0) throw new Error("page format changed");
+    // read the JSON object that starts after the marker
+    let depth=0, inStr=false, esc=false; const a=i+k.length;
+    for(let j=a;j<s.length;j++){ const c=s[j];
+      if(inStr){ if(esc) esc=false; else if(c==="\\") esc=true; else if(c==='"') inStr=false; }
+      else if(c==='"') inStr=true; else if(c==="{") depth++;
+      else if(c==="}" && --depth===0) return JSON.parse(s.slice(a,j+1)).props.initialState.flightTracker;
+    }
+    throw new Error("page format changed");
+  }
+  async function pool(items, n, fn){ let i=0; await Promise.all(Array.from({length:Math.min(n,items.length)},async()=>{ while(i<items.length){ const x=items[i++]; try{ await fn(x); }catch(e){ x.err=e; } } })); }
+  async function liveCheck(){
+    const now=nowMs(), lo=now-LIVE_BACK_MS, hi=now+LIVE_AHEAD_MS;
+    // 1. FlightStats departure lists (6-hour windows) give each flight's page address
+    const wins=[], urls={};
+    [-1,0,1].forEach(off=>{ const base=dayStartMs(off), p=istParts(base+3600000);
+      [0,6,12,18].forEach(h=>{ const a=base+h*3600000; if(a+6*3600000>lo && a<=hi) wins.push({iso:isoDate(base+3600000),p,h}); }); });
+    await pool(wins,3,async w=>{
+      const route=(await fsGet(`/flight-tracker/departures/BLR/AKJ?year=${w.p.y}&month=${w.p.m+1}&date=${w.p.d}&hour=${w.h}`)).route||{};
+      (route.flights||[]).forEach(f=>{ if(!f.operatedBy && f.url) urls[w.iso+"|QP "+f.carrier.flightNumber+"|"+f.departureTime.time24]=f.url; });
+    });
+    // 2. each flight's own page: estimated / actual departure, cancellation
+    const todo=[];
+    Object.entries(state.days||{}).forEach(([iso,doc])=>{ const [y,m,d]=iso.split("-").map(Number);
+      (doc.flights||[]).forEach(f=>{ if(f.src==="manual") return; const orig=f.was||f.std, om=istMs(y,m-1,d,0,0)+hm(orig)*60000, key=iso+"|"+f.no+"|"+orig;
+        if(om>=lo && om<=hi && urls[key]) todo.push({key,iso,orig,om,url:urls[key]}); }); });
+    let changed=0, checked=0;
+    await pool(todo,4,async t=>{
+      const fl=(await fsGet(t.url)).flight||{}, sch=fl.schedule||{}, note=fl.flightNote||{}, st=fl.status||{};
+      if((sch.scheduledDeparture||"").slice(11,16)!==t.orig) return;   // not the same flight
+      checked++;
+      let fx={at:Date.now()};
+      if(note.canceled || st.statusCode==="C") fx.cx=true;
+      else if(sch.estimatedActualDeparture){
+        const e=sch.estimatedActualDeparture, em=istMs(+e.slice(0,4),+e.slice(5,7)-1,+e.slice(8,10),+e.slice(11,13),+e.slice(14,16));
+        const diff=Math.round((em-t.om)/60000), gone=!!(note.hasDepartedGate||note.hasDepartedRunway||st.statusCode==="A"||st.statusCode==="L");
+        if(Math.abs(diff)>=MIN_SHIFT){
+          fx.std=hhmm(em); if(isoDate(em)>t.iso) fx.d=1;
+          fx.tag = diff>0 ? (gone?"departed "+fmtMin(diff)+" late":"delayed "+fmtMin(diff)) : (gone?"departed "+fmtMin(diff)+" early":"early "+fmtMin(diff));
+        }
+      }
+      if(fx.cx||fx.std) changed++;
+      liveFix[t.key]=fx;
+    });
+    const cut=Date.now()-2*86400000; Object.keys(liveFix).forEach(k=>{ if(liveFix[k].at<cut) delete liveFix[k]; });
+    lsSet("liveFix",liveFix);
+    const failed=wins.filter(w=>w.err).length+todo.filter(t=>t.err).length;
+    if(!wins.length || wins.every(w=>w.err)) throw new Error("FlightStats not reachable");
+    liveAt=Date.now(); lsSet("liveAt",liveAt);
+    liveMsg="Live check "+hhmm(liveAt)+": "+checked+" flights, "+(changed?changed+" changed":"no delays")+(failed?" · "+failed+" pages failed":"");
+  }
+  async function update(){
+    const btn=$("refresh"); btn.disabled=true; btn.textContent="Updating…";
+    await load(false);
+    if(nativeApp){
+      try{ await liveCheck(); }catch(e){ liveMsg="Live check failed ("+(e.message||"error")+") · showing server data"; }
+      applyLive(); render(); checkAlerts();
+    } else liveMsg="Live delay check works only in the Android app · showing server data";
+    render();
+    btn.disabled=false; btn.textContent="Update";
   }
 
   // ---- alerts (only while the app is open): 5 min before crew report, and 15 min after if still not ticked ----
@@ -1100,7 +1193,7 @@ tr.crewrow.found td{box-shadow:inset 3px 0 0 var(--accent)}
   document.addEventListener("visibilitychange",()=>{ if(document.visibilityState!=="visible" && openKey){ shutCrew(); render(); } });
   loadCrew(); setInterval(loadCrew, 15*60000);
   document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="visible") loadCrew(); });
-  $("refresh").addEventListener("click",()=>{ load(true); loadCrew(); });
+  $("refresh").addEventListener("click",()=>{ update(); loadCrew(); });
   document.addEventListener("visibilitychange",()=>{
     if(document.visibilityState==="visible"){ const p=autoPick(); state.dayOff=p.dayOff; state.shift=p.shift; load(false); }
   });
